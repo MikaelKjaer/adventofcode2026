@@ -14,7 +14,7 @@ namespace
     {}
 
     constexpr occurences_t(std::size_t id_, std::size_t count_) :
-     id{id_}, count{count_}
+      id{id_}, count{count_}
     {}
 
     std::size_t id;
