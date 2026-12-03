@@ -6,12 +6,15 @@ export namespace aoc::utility
 {
   using input_t = std::vector<std::string>;
 
+  template<std::integral Base>
   struct point3d
   {
+    using base_t = Base;
+
     constexpr point3d() :
       x{0}, y{0}, z{0}
     {}
-    constexpr point3d(const std::int64_t i, const std::int64_t j, const std::int64_t k) :
+    constexpr point3d(const Base i, const Base j, const Base k) :
       x{i}, y{j}, z{k}
     {}
     constexpr point3d(const point3d&) = default;
@@ -22,23 +25,26 @@ export namespace aoc::utility
     constexpr bool operator==(const point3d& rhs) const = default;
     constexpr std::strong_ordering operator<=>(const point3d& rhs) const = default;
 
-    std::int64_t distance(const point3d& other) const
+    Base distance(const point3d& other) const
     {
       const auto diffX = std::pow(x - other.x, 2);
       const auto diffY = std::pow(y - other.y, 2);
       const auto diffZ = std::pow(z - other.z, 2);
-      return static_cast<std::int64_t>(diffX + diffY + diffZ);
+      return static_cast<Base>(diffX + diffY + diffZ);
     }
 
-    std::int64_t x, y, z;
+    Base x, y, z;
   };
 
+  template<std::integral Base>
   struct point2d
   {
+    using base_t = Base;
+
     constexpr point2d() :
       x{0}, y{0}
     {}
-    constexpr point2d(const std::int64_t i, const std::int64_t j) :
+    constexpr point2d(const Base i, const Base j) :
       x{i}, y{j}
     {}
     constexpr point2d(const point2d&) = default;
@@ -49,44 +55,52 @@ export namespace aoc::utility
     constexpr bool operator==(const point2d& rhs) const = default;
     constexpr std::strong_ordering operator<=>(const point2d& rhs) const = default;
 
-    std::int64_t x, y;
+    Base x, y;
   };
 
-  point2d minimum(point2d a, point2d b)
+  template<std::integral Base>
+  point2d<Base> minimum(point2d<Base> a, point2d<Base> b)
   {
-    point2d r;
+    point2d<Base> r;
     r.x = std::min(a.x, b.x);
     r.y = std::min(a.y, b.y);
     return r;
   }
 
-  point3d minimum(point3d a, point3d b)
+  template<std::integral Base>
+  point3d<Base> minimum(point3d<Base> a, point3d<Base> b)
   {
-    point3d r;
+    point3d<Base> r;
     r.x = std::min(a.x, b.x);
     r.y = std::min(a.y, b.y);
     r.z = std::min(a.z, b.z);
     return r;
   }
 
-  point2d maximum(point2d a, point2d b)
+  template<std::integral Base>
+  point2d<Base> maximum(point2d<Base> a, point2d<Base> b)
   {
-    point2d r;
+    point2d<Base> r;
     r.x = std::max(a.x, b.x);
     r.y = std::max(a.y, b.y);
     return r;
   }
 
-  point3d maximum(point3d a, point3d b)
+  template<std::integral Base>
+  point3d<Base> maximum(point3d<Base> a, point3d<Base> b)
   {
-    point3d r;
+    point3d<Base> r;
     r.x = std::max(a.x, b.x);
     r.y = std::max(a.y, b.y);
     r.z = std::max(a.z, b.z);
     return r;
   }
 
-
+  template<typename T>
+  void hash_combine(std::size_t & seed, T value)
+  {
+    seed ^= value + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+  }
 
   std::size_t count_digits(std::uint64_t x)
   {
@@ -165,11 +179,11 @@ export namespace aoc::utility
                                                              9ULL,
                                                              9ULL,
                                                              0ULL};
-  const auto log = static_cast<std::size_t>(std::countl_zero(x));
-  const std::uint64_t low = table[log];
-  const std::uint64_t high = digits[log];
-  return (x > low) + high;
-}
+    const auto log = static_cast<std::size_t>(std::countl_zero(x));
+    const std::uint64_t low = table[log];
+    const std::uint64_t high = digits[log];
+    return (x > low) + high;
+  }
 
   input_t read_file(const std::filesystem::path& path)
   {
@@ -252,9 +266,9 @@ export namespace aoc::utility
   template <typename...Args>
   void run_part(std::uint8_t part_no, auto to_run, Args&&... args)
   {
-    auto start = std::chrono::high_resolution_clock::now();
+    const auto start = std::chrono::high_resolution_clock::now();
     auto result = to_run(std::forward<Args&&>(args)...);
-    auto end = std::chrono::high_resolution_clock::now();
+    const auto end = std::chrono::high_resolution_clock::now();
     auto time_taken = end - start;
     print_output(part_no, result, time_taken);
   }
